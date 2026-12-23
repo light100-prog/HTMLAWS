@@ -1,0 +1,169 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>3D Neon Tilt Card</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      background: #0b0c10;
+      font-family: 'Segoe UI', system-ui, sans-serif;
+      overflow: hidden;
+      perspective: 1000px;
+    }
+
+    /* Animated glowing border container */
+    .card-wrapper {
+      position: relative;
+      width: 320px;
+      height: 440px;
+      border-radius: 20px;
+      padding: 3px;
+      background: linear-gradient(45deg, #00f2fe, #4facfe, #f093fb, #f5576c, #00f2fe);
+      background-size: 300% 300%;
+      animation: gradientShift 6s ease infinite;
+      transform-style: preserve-3d;
+      transition: transform 0.1s ease-out, box-shadow 0.3s ease;
+      box-shadow: 0 20px 50px rgba(0, 242, 254, 0.2);
+      cursor: pointer;
+    }
+
+    .card-wrapper:hover {
+      box-shadow: 0 30px 60px rgba(240, 147, 251, 0.4);
+    }
+
+    /* Inner glassmorphism card */
+    .card {
+      width: 100%;
+      height: 100%;
+      background: rgba(18, 20, 28, 0.92);
+      backdrop-filter: blur(12px);
+      border-radius: 17px;
+      padding: 2rem;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      color: #ffffff;
+      position: relative;
+      overflow: hidden;
+    }
+
+    /* Mouse-following spotlight effect */
+    .spotlight {
+      position: absolute;
+      inset: 0;
+      background: radial-gradient(
+        circle at var(--x, 50%) var(--y, 50%),
+        rgba(255, 255, 255, 0.15) 0%,
+        transparent 60%
+      );
+      pointer-events: none;
+    }
+
+    .badge {
+      align-self: flex-start;
+      background: rgba(0, 242, 254, 0.15);
+      color: #00f2fe;
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      letter-spacing: 1px;
+      text-transform: uppercase;
+      border: 1px solid rgba(0, 242, 254, 0.3);
+    }
+
+    .content h2 {
+      font-size: 1.8rem;
+      margin-bottom: 0.75rem;
+      background: linear-gradient(90deg, #fff, #a5b4fc);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+    }
+
+    .content p {
+      color: #9ca3af;
+      font-size: 0.95rem;
+      line-height: 1.5;
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 10px;
+      background: linear-gradient(90deg, #4facfe 0%, #00f2fe 100%);
+      color: #0b0c10;
+      font-weight: 700;
+      font-size: 1rem;
+      cursor: pointer;
+      transition: transform 0.2s ease, opacity 0.2s ease;
+    }
+
+    .btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.9;
+    }
+
+    @keyframes gradientShift {
+      0% { background-position: 0% 50%; }
+      50% { background-position: 100% 50%; }
+      100% { background-position: 0% 50%; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="card-wrapper" id="card">
+    <div class="card">
+      <div class="spotlight" id="spotlight"></div>
+      <span class="badge">Interactive UI</span>
+      <div class="content">
+        <h2>Cyber Glass</h2>
+        <p>Move your cursor across this card to experience real-time 3D perspective tilt and dynamic lighting.</p>
+      </div>
+      <button class="btn" onclick="alert('Action triggered!')">Explore Now</button>
+    </div>
+  </div>
+
+  <script>
+    const card = document.getElementById('card');
+    const spotlight = document.getElementById('spotlight');
+
+    card.addEventListener('mousemove', (e) => {
+      const rect = card.getBoundingClientRect();
+      const x = e.clientX - rect.left;
+      const y = e.clientY - rect.top;
+
+      // Update spotlight coordinates
+      spotlight.style.setProperty('--x', `${x}px`);
+      spotlight.style.setProperty('--y', `${y}px`);
+
+      // Calculate 3D rotation
+      const centerX = rect.width / 2;
+      const centerY = rect.height / 2;
+      const rotateX = ((y - centerY) / centerY) * -12; // Max 12 deg tilt
+      const rotateY = ((x - centerX) / centerX) * 12;
+
+      card.style.transform = `rotateX(${rotateX}deg) rotateY(${rotateY}deg)`;
+    });
+
+    card.addEventListener('mouseleave', () => {
+      card.style.transform = 'rotateX(0deg) rotateY(0deg)';
+      spotlight.style.setProperty('--x', `50%`);
+      spotlight.style.setProperty('--y', `50%`);
+    });
+  </script>
+
+</body>
+</html>
